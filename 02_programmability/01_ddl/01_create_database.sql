@@ -1,1 +1,5 @@
--- Obligatorio: atributos camelCase, iniciando con minúscula.
+CREATE DATABASE BibliotecaFEI;
+GO
+
+USE BibliotecaFEI;
+GO
