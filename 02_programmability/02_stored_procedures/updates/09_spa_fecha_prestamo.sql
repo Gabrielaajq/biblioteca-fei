@@ -3,7 +3,7 @@ GO
 
 /* Procedimiento: dbo.spa_fecha_prestamo
 Objetivo: Actualizar fechas de préstamo mediante renovación (+7 días desde GETDATE()) o devolución de ejemplar, recalculando vencimiento, estado y días de atraso.
-Autor: Equipo Biblioteca FEI | Requerimientos/RN: REQ-07, REQ-09, REQ-10 / RN-05, RN-08, RN-09, RN-10
+Autor: Especialista en DML | Requerimientos/RN: REQ-07, REQ-09, REQ-10 / RN-05, RN-08, RN-09, RN-10
 Parámetros, tipos y valores permitidos:
   @idPrestamo_FK INT (préstamo existente y no cerrado),
   @codigoBarras_FK NVARCHAR(50) (ejemplar asociado al préstamo),
