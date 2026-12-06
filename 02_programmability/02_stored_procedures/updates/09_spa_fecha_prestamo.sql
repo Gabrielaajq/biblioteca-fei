@@ -3,20 +3,24 @@ GO
 
 /* Procedimiento: dbo.spa_fecha_prestamo
 Objetivo: Actualizar fechas de préstamo mediante renovación (+7 días desde GETDATE()) o devolución de ejemplar, recalculando vencimiento, estado y días de atraso.
-Autor: Especialista en DML | Requerimientos/RN: REQ-07, REQ-09, REQ-10 / RN-05, RN-08, RN-09, RN-10
+Autor: Equipo Biblioteca FEI | Requerimientos/RN: REQ-07, REQ-09, REQ-10 / RN-05, RN-08, RN-09, RN-10
 Parámetros, tipos y valores permitidos:
   @idPrestamo_FK INT (préstamo existente y no cerrado),
   @codigoBarras_FK NVARCHAR(50) (ejemplar asociado al préstamo),
   @tipoOperacion NVARCHAR(20) ('Renovacion' o 'Devolucion'),
-  @fechaReferencia DATETIME (fecha derivada de GETDATE(); si es NULL toma GETDATE()).
+  @fechaReferencia DATETIME (fecha derivada de GETDATE(); si es NULL toma GETDATE())
 
 Resultado:
-  Devuelve idPrestamo, codigoBarras, operacionRealizada, estadoPrestamo, fechaPrestamo,
-  fechaDevolucionEsperada, fechaDevolucionReal, diasRetraso y multaEstimada.
+  Devuelve idPrestamo, codigoBarras, 
+  operacionRealizada, estadoPrestamo, 
+  fechaPrestamo,
+  fechaDevolucionEsperada, 
+  fechaDevolucionReal, 
+  diasRetraso y multaEstimada.
 Validaciones, errores y permisos requeridos:
   - Verifica existencia del detalle de préstamo y que no haya sido devuelto previamente.
   - En 'Renovacion': valida numeroRenovaciones < 1, solicitud en tiempo (fechaCorte <= fechaDevolucionEsperada) y usuario sin bloqueo activo (RN-09).
-  - En 'Devolucion': valida fechaDevolucionReal >= fechaPrestamo, libera el ejemplar a 'Disponible' y calcula días de mora ($1.00/día).
+  - En 'Devolucion': valida fechaDevolucionReal >= fechaPrestamo, marca el préstamo como 'Devuelto', libera el ejemplar a 'Disponible' y calcula días de mora ($1.00/día).
   Requiere permiso EXECUTE (rol usrBiblioteca).
 Prueba válida, frontera e inválida:
   - Válida: Renovar préstamo activo antes de su vencimiento -> extiende +7 días y sube numeroRenovaciones a 1.
@@ -95,7 +99,7 @@ BEGIN
             -- RN-09: Debe solicitarse en tiempo y forma (antes o el mismo día del vencimiento)
             IF @fechaCorte > @fechaEsperada
             BEGIN
-                RAISERROR(N'Error: No se puede renovar un préstamo vencido; debe solicitarse antes o el día del vencimiento (RN-09).', 16, 1);
+                RAISERROR(N'Error: No se puede renovar un préstamo vencido; debe solicitarse antes o el mismo día del vencimiento (RN-09).', 16, 1);
                 ROLLBACK TRANSACTION;
                 RETURN;
             END
@@ -139,18 +143,13 @@ BEGIN
                 RETURN;
             END
 
-            DECLARE @diasMora INT = CASE
-                WHEN @fechaCorte > @fechaEsperada THEN DATEDIFF(DAY, @fechaEsperada, @fechaCorte)
-                ELSE 0
-            END;
-
             UPDATE DetallesPrestamos
             SET fechaDevolucionReal = @fechaCorte
             WHERE idPrestamo_FK = @idPrestamo_FK
               AND codigoBarras_FK = @codigoBarras_FK;
 
             UPDATE Prestamos
-            SET estadoPrestamo = CASE WHEN @diasMora > 0 THEN N'Vencido' ELSE N'Devuelto' END
+            SET estadoPrestamo = N'Devuelto'
             WHERE idPrestamo = @idPrestamo_FK;
 
             -- RN-05: Liberar el ejemplar en inventario
