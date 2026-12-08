@@ -6,8 +6,8 @@
 - [X] Fase 4 (8): historial/conteo por usuario; circulación/inventario por clasificación; auditoría/adeudos totales de estudiantes. Usar JOIN, agregaciones y GROUP BY/HAVING según el reporte.
 - [X] Fase 5 (2): usuarios, roles y permisos; pruebas permitidas y denegadas de los tres perfiles.
 - [X] Fase 6 (6): reporte PDF con los siete apartados, logos oficiales y evidencias legibles.
-- [ ] Tres notebooks ejecutados con outputs visibles y errores esperados identificados.
+- [X] Tres notebooks ejecutados con outputs visibles y errores esperados identificados.
 - [X] Fuentes editables y PDF/PNG actualizados; ningún marcador pendiente en la entrega final.
-- [ ] Entorno reproducible y repositorio sin credenciales.
+- [X] Entorno reproducible y repositorio sin credenciales.
 
 Cantidades de actualizaciones y sanciones: confirmar con docente, pues el README no las fija.
